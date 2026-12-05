@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>CountDown</title>
+        <meta name="theme-color" content="#04050c" />
+        <link rel="icon" type="image/png" href="lib/icon/alarm.png" />
+        <style>
+            :root {
+                color-scheme: dark;
+                --bg: #02030a;
+                --danger: #e59aa5;
+                --text: #e4e0da;
+                --shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+            }
+            @property --angle {
+                syntax: "<angle>";
+                inherits: false;
+                initial-value: 145deg;
+            }
+            @keyframes spin {
+                to {
+                    --angle: 505deg;
+                }
+            }
+            *,
+            *::before,
+            *::after {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+            html {
+                scrollbar-width: none;
+            }
+            html::-webkit-scrollbar {
+                display: none;
+            }
+            body {
+                min-height: 100vh;
+                font-family: "Avenir Next", "Segoe UI", Roboto, sans-serif;
+                background:
+                    linear-gradient(rgba(130, 150, 255, 0.03) 1px, transparent 1px) 0 0 / 56px 56px,
+                    linear-gradient(90deg, rgba(130, 150, 255, 0.03) 1px, transparent 1px) 0 0 / 56px 56px,
+                    conic-gradient(
+                        from 0deg at 50% -8%,
+                        transparent 80deg,
+                        rgba(76, 195, 255, 0.09) 120deg,
+                        rgba(155, 123, 255, 0.11) 160deg,
+                        rgba(255, 111, 181, 0.09) 200deg,
+                        rgba(255, 207, 74, 0.05) 235deg,
+                        transparent 280deg
+                    ),
+                    radial-gradient(ellipse 70% 28% at 50% 104%, rgba(120, 100, 255, 0.24), transparent 72%),
+                    radial-gradient(ellipse 45% 40% at 6% 6%, rgba(76, 195, 255, 0.12), transparent 70%),
+                    radial-gradient(ellipse 45% 40% at 96% 8%, rgba(155, 123, 255, 0.15), transparent 70%),
+                    radial-gradient(ellipse 45% 40% at 94% 94%, rgba(255, 111, 181, 0.1), transparent 70%),
+                    radial-gradient(ellipse 45% 40% at 4% 92%, rgba(47, 107, 255, 0.12), transparent 70%),
+                    var(--bg);
+                color: var(--text);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 50px;
+                overflow-x: hidden;
+            }
+            header {
+                width: 100%;
+                max-width: 1300px;
+                text-align: center;
+                margin: 20px 0 48px;
+            }
+            .subtitle {
+                background: linear-gradient(90deg, #9fe3ff, #b79bff, #ff8fcd, #ffd978);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 3.6px;
+                line-height: 1.9;
+            }
+            .header-line {
+                width: 150px;
+                height: 1px;
+                margin: 22px auto 0;
+                background: linear-gradient(90deg, transparent, #4cc3ff, #9b7bff, #ff6fb5, #ffcf4a, transparent);
+                box-shadow: 0 0 22px rgba(76, 195, 255, 0.4);
+            }
+            main {
+                width: 100%;
+                max-width: 1300px;
+            }
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 22px;
+            }
+            .countdown-widget {
+                --jewel: var(--g2);
+                position: relative;
+                overflow: hidden;
+                min-height: 225px;
+                padding: 30px;
+                background: radial-gradient(ellipse at 50% 0%, var(--jewel-soft), transparent 62%),
+                    radial-gradient(
+                        ellipse at 100% 100%,
+                        color-mix(in srgb, var(--g3) 10%, transparent),
+                        transparent 55%
+                    ),
+                    linear-gradient(155deg, rgba(12, 15, 30, 0.97), rgba(4, 5, 13, 0.99));
+                border-radius: 16px;
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+                    inset 0 0 30px -12px color-mix(in srgb, var(--g2) 30%, transparent),
+                    0 14px 32px -14px color-mix(in srgb, var(--g2) 32%, transparent),
+                    0 12px 36px rgba(0, 0, 0, 0.25);
+                outline: 1px solid rgba(255, 255, 255, 0.05);
+                outline-offset: -7px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                animation: fadeInUp 0.65s ease backwards;
+                transition:
+                    translate 0.35s ease,
+                    transform 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+                    box-shadow 0.35s ease,
+                    outline-color 0.35s ease;
+            }
+            .countdown-widget:nth-child(5n + 1) {
+                --g1: #c4dcea;
+                --g2: #3fa6d9;
+                --g3: #2f6bff;
+                --g4: #b46bff;
+                --jewel-soft: rgba(76, 195, 255, 0.1);
+            }
+            .countdown-widget:nth-child(5n + 2) {
+                --g1: #e6c8d6;
+                --g2: #e05ca3;
+                --g3: #c24bff;
+                --g4: #4fd0ff;
+                --jewel-soft: rgba(255, 111, 181, 0.1);
+            }
+            .countdown-widget:nth-child(5n + 3) {
+                --g1: #d3cbe8;
+                --g2: #8468e0;
+                --g3: #5a4bff;
+                --g4: #29e0ff;
+                --jewel-soft: rgba(155, 123, 255, 0.1);
+            }
+            .countdown-widget:nth-child(5n + 4) {
+                --g1: #e8dcb0;
+                --g2: #dcb23e;
+                --g3: #ff8a3d;
+                --g4: #ff4fa3;
+                --jewel-soft: rgba(255, 207, 74, 0.09);
+            }
+            .countdown-widget:nth-child(5n + 5) {
+                --g1: #bfe6d6;
+                --g2: #34d49a;
+                --g3: #19c9d6;
+                --g4: #6a8bff;
+                --jewel-soft: rgba(61, 255, 180, 0.09);
+            }
+            .countdown-widget::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                pointer-events: none;
+                background: conic-gradient(
+                        from 180deg at 100% 0%,
+                        transparent 0deg,
+                        rgba(255, 255, 255, 0.07) 10deg,
+                        transparent 22deg,
+                        rgba(255, 255, 255, 0.05) 34deg,
+                        transparent 48deg,
+                        rgba(255, 255, 255, 0.06) 62deg,
+                        transparent 78deg,
+                        transparent 90deg
+                    ),
+                    linear-gradient(
+                        120deg,
+                        transparent 22%,
+                        color-mix(in srgb, var(--g4) 11%, transparent) 42%,
+                        color-mix(in srgb, var(--g2) 9%, transparent) 58%,
+                        transparent 78%
+                    );
+                opacity: 0.85;
+                transition: opacity 0.35s ease;
+            }
+            .countdown-widget:hover::before {
+                opacity: 1;
+            }
+            .countdown-widget::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                padding: 1px;
+                border-radius: inherit;
+                pointer-events: none;
+                background: conic-gradient(
+                    from var(--angle),
+                    color-mix(in srgb, var(--g2) 72%, transparent),
+                    color-mix(in srgb, var(--g1) 40%, transparent) 14%,
+                    color-mix(in srgb, var(--g3) 62%, transparent) 28%,
+                    color-mix(in srgb, var(--g4) 72%, transparent) 43%,
+                    color-mix(in srgb, var(--g1) 36%, transparent) 57%,
+                    color-mix(in srgb, var(--g4) 55%, transparent) 71%,
+                    color-mix(in srgb, var(--g3) 62%, transparent) 86%,
+                    color-mix(in srgb, var(--g2) 72%, transparent)
+                );
+                mask:
+                    linear-gradient(#000 0 0) content-box,
+                    linear-gradient(#000 0 0);
+                mask-composite: exclude;
+                -webkit-mask-composite: xor;
+                opacity: 0.88;
+                transition: opacity 0.35s ease;
+            }
+            .countdown-widget:hover {
+                translate: 0 -6px;
+                outline-color: color-mix(in srgb, var(--g2) 26%, transparent);
+                background: radial-gradient(
+                        220px circle at var(--mx, 50%) var(--my, 0%),
+                        color-mix(in srgb, var(--g2) 22%, transparent),
+                        transparent 70%
+                    ),
+                    radial-gradient(ellipse at 50% 0%, var(--jewel-soft), transparent 66%),
+                    radial-gradient(
+                        ellipse at 100% 100%,
+                        color-mix(in srgb, var(--g3) 16%, transparent),
+                        transparent 58%
+                    ),
+                    linear-gradient(155deg, rgba(21, 25, 48, 0.98), rgba(8, 10, 22, 0.99));
+                box-shadow:
+                    var(--shadow),
+                    inset 0 0 30px -12px color-mix(in srgb, var(--g2) 35%, transparent),
+                    0 0 28px color-mix(in srgb, var(--g2) 16%, transparent);
+            }
+            .countdown-widget:hover::after,
+            .flip.flipped::after {
+                opacity: 1;
+            }
+            @media (hover: hover) {
+                .countdown-widget:hover::after {
+                    animation: spin 5s linear infinite;
+                }
+            }
+            .countdown-widget h3,
+            .days,
+            .countdown.today {
+                background: linear-gradient(100deg, var(--g1), var(--g2));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .countdown-widget h3 {
+                font-size: 1.3rem;
+                font-weight: 800;
+                letter-spacing: 1.5px;
+                margin-bottom: 15px;
+            }
+            .exam-date {
+                color: #7d85a6;
+                font-size: 0.72rem;
+                font-weight: 700;
+                letter-spacing: 1.8px;
+                margin-bottom: 25px;
+            }
+            .countdown {
+                display: flex;
+                align-items: baseline;
+                justify-content: center;
+                gap: 15px;
+                font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+                letter-spacing: 1px;
+                white-space: nowrap;
+            }
+            .days {
+                font-size: 1.28em;
+                font-weight: 800;
+                filter: drop-shadow(0 0 10px color-mix(in srgb, var(--g2) 45%, transparent));
+            }
+            .hours {
+                color: #d3d8ea;
+                text-shadow: 0 0 14px rgba(190, 210, 255, 0.16);
+            }
+            .countdown.finished {
+                white-space: normal;
+                color: var(--danger);
+                font-size: 1rem;
+                text-shadow: 0 0 18px rgba(229, 154, 165, 0.15);
+            }
+            .countdown.today {
+                white-space: normal;
+                font-size: 1.5rem;
+                font-weight: 800;
+            }
+            .status {
+                color: #6a7092;
+                font-size: 0.68rem;
+                margin-top: 19px;
+                letter-spacing: 1.5px;
+            }
+            .flip {
+                display: grid;
+                justify-content: stretch;
+                align-items: stretch;
+                padding: 0;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+                touch-action: manipulation;
+                transform: perspective(900px) rotateY(0deg);
+            }
+            .flip:focus-visible {
+                outline: 2px solid color-mix(in srgb, var(--jewel) 55%, transparent);
+                outline-offset: 4px;
+            }
+            .flip.flipped {
+                transform: perspective(900px) rotateY(180deg);
+                box-shadow:
+                    var(--shadow),
+                    inset 0 0 30px -12px color-mix(in srgb, var(--g2) 35%, transparent),
+                    0 0 28px color-mix(in srgb, var(--g2) 16%, transparent);
+            }
+            .face {
+                grid-area: 1/1;
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 30px;
+                transition: visibility 0s 0.45s;
+            }
+            .face::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.12) 50%, transparent 60%)
+                    120% 0/250% 100% no-repeat;
+                transition: background-position 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+            }
+            .flipped .front::before,
+            .flipped .back::before {
+                background-position: -120% 0;
+            }
+            .back::before {
+                transition-duration: 0.45s;
+                transition-delay: 0.45s;
+            }
+            .back {
+                visibility: hidden;
+                transform: rotateY(180deg);
+                padding: 16px 22px;
+            }
+            .flipped .front {
+                visibility: hidden;
+            }
+            .flipped .back {
+                visibility: visible;
+            }
+            .calc-title {
+                padding: 4px 14px;
+                margin-bottom: 8px;
+                border: 1px solid color-mix(in srgb, var(--jewel) 35%, transparent);
+                border-radius: 999px;
+                background: linear-gradient(
+                    90deg,
+                    color-mix(in srgb, var(--g2) 22%, transparent),
+                    color-mix(in srgb, var(--g3) 26%, transparent)
+                );
+                color: var(--g1);
+                font-size: 0.6rem;
+                font-weight: 700;
+                letter-spacing: 1.4px;
+            }
+            .picker {
+                position: relative;
+                isolation: isolate;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+            .picker::before {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                left: -6px;
+                right: -6px;
+                top: var(--item);
+                height: var(--item);
+                border: 1px solid color-mix(in srgb, var(--jewel) 38%, transparent);
+                border-radius: 10px;
+                background: linear-gradient(
+                    90deg,
+                    color-mix(in srgb, var(--g2) 18%, transparent),
+                    color-mix(in srgb, var(--g3) 22%, transparent)
+                );
+                box-shadow: 0 0 18px var(--jewel-soft);
+            }
+            .wheel {
+                width: 40px;
+                height: calc(var(--item) * 3);
+                padding: var(--item) 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scroll-snap-type: y mandatory;
+                scrollbar-width: none;
+                outline: none;
+                -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+                mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+            }
+            .wheel::-webkit-scrollbar {
+                display: none;
+            }
+            .wheel-year {
+                width: 56px;
+            }
+            .wheel div {
+                height: var(--item);
+                display: grid;
+                place-items: center;
+                scroll-snap-align: center;
+                color: #6f7180;
+                font-size: 0.9rem;
+                font-weight: 700;
+                letter-spacing: 1px;
+                cursor: pointer;
+                transition:
+                    color 0.2s ease,
+                    transform 0.2s ease;
+            }
+            .wheel .active {
+                color: var(--text);
+                transform: scale(1.12);
+            }
+            .wheel:focus-visible .active {
+                color: var(--g2);
+            }
+            .sep {
+                color: #6f7180;
+                font-weight: 700;
+            }
+            .back .countdown {
+                min-height: 2rem;
+                margin-top: 8px;
+            }
+            .back .countdown.finished {
+                font-size: 1.5rem;
+                font-weight: 800;
+                text-shadow: 0 0 18px var(--danger);
+            }
+            .back .status {
+                min-height: 1.3em;
+                margin-top: 4px;
+            }
+            footer {
+                margin-top: 55px;
+                color: #6c7290;
+                font-size: 0.66rem;
+                text-align: center;
+                letter-spacing: 2px;
+            }
+            .countdown-widget:nth-child(1) {
+                animation-delay: 0.05s;
+            }
+            .countdown-widget:nth-child(2) {
+                animation-delay: 0.1s;
+            }
+            .countdown-widget:nth-child(3) {
+                animation-delay: 0.15s;
+            }
+            .countdown-widget:nth-child(4) {
+                animation-delay: 0.2s;
+            }
+            .countdown-widget:nth-child(5) {
+                animation-delay: 0.25s;
+            }
+            .countdown-widget:nth-child(6) {
+                animation-delay: 0.3s;
+            }
+            .countdown-widget:nth-child(7) {
+                animation-delay: 0.35s;
+            }
+            .countdown-widget:nth-child(8) {
+                animation-delay: 0.4s;
+            }
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    translate: 0 18px;
+                }
+            }
+
+            @media (max-width: 1100px) {
+                .grid {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                }
+            }
+            @media (min-width: 801px) and (max-width: 1100px) {
+                .countdown-widget:last-child {
+                    grid-column: span 2;
+                }
+            }
+            @media (max-width: 800px) {
+                body {
+                    padding: 40px;
+                }
+                .grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 18px;
+                }
+                .countdown-widget {
+                    min-height: 210px;
+                }
+            }
+            @media (max-width: 480px) {
+                body {
+                    padding: 20px 14px;
+                }
+                header {
+                    margin: 14px 0 26px;
+                }
+                .subtitle {
+                    font-size: 0.6rem;
+                    letter-spacing: 1.2px;
+                }
+                .grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 12px;
+                }
+                .countdown-widget {
+                    min-height: 165px;
+                }
+                .countdown-widget:not(.flip) {
+                    padding: 16px 10px;
+                }
+                .face {
+                    padding: 16px 10px;
+                }
+                .back {
+                    padding: 12px 6px;
+                }
+                .countdown-widget h3 {
+                    font-size: 0.9rem;
+                    letter-spacing: 0.6px;
+                    margin-bottom: 10px;
+                }
+                .exam-date {
+                    font-size: 0.58rem;
+                    letter-spacing: 0.8px;
+                    margin-bottom: 16px;
+                }
+                .countdown {
+                    font-size: clamp(0.8rem, 4.2vw, 1rem);
+                    gap: 8px;
+                }
+                .countdown.today {
+                    font-size: 1.05rem;
+                }
+                .countdown.finished {
+                    font-size: 0.8rem;
+                }
+                .status {
+                    font-size: 0.55rem;
+                    letter-spacing: 0.8px;
+                    margin-top: 12px;
+                }
+                footer {
+                    margin-top: 38px;
+                }
+                .calc-title {
+                    font-size: 0.52rem;
+                    padding: 3px 10px;
+                    margin-bottom: 6px;
+                }
+                .picker {
+                    gap: 2px;
+                }
+                .picker::before {
+                    left: -4px;
+                    right: -4px;
+                }
+                .wheel {
+                    width: 28px;
+                }
+                .wheel-year {
+                    width: 40px;
+                }
+                .wheel div {
+                    font-size: 0.76rem;
+                    letter-spacing: 0;
+                }
+                .back .countdown.finished {
+                    font-size: 0.95rem;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="subtitle">// RRB &amp; IBPS EXAMINATION SCHEDULE</div>
+            <div class="header-line"></div>
+        </header>
+        <main>
+            <section class="grid" aria-label="Examination countdowns">
+                <article class="countdown-widget" data-date="2026-08-22">
+                    <h3>IBPS PO PRE</h3>
+                    <p class="exam-date">22, 23 AUG 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-10-04">
+                    <h3>IBPS PO MAINS</h3>
+                    <p class="exam-date">04 OCT 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-10-10">
+                    <h3>IBPS CLERK PRE</h3>
+                    <p class="exam-date">10, 11 OCT 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-11-21">
+                    <h3>RRB PO PRE</h3>
+                    <p class="exam-date">21, 22 NOV 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-12-06">
+                    <h3>RRB CLERK PRE</h3>
+                    <p class="exam-date">06, 12, 13 DEC 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-12-20">
+                    <h3>RRB PO MAINS</h3>
+                    <p class="exam-date">20 DEC 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article class="countdown-widget" data-date="2026-12-27">
+                    <h3>IBPS CLERK MAINS</h3>
+                    <p class="exam-date">27 DEC 2026</p>
+                    <div class="countdown"></div>
+                    <div class="status"></div>
+                </article>
+                <article
+                    class="countdown-widget flip"
+                    data-date="2027-01-30"
+                    tabindex="0"
+                    aria-label="RRB Clerk Mains countdown and date calculator"
+                >
+                    <div class="face front">
+                        <h3>RRB CLERK MAINS</h3>
+                        <p class="exam-date">30 JAN 2027</p>
+                        <div class="countdown"></div>
+                        <div class="status"></div>
+                    </div>
+                    <div class="face back">
+                        <div class="calc-title">BY DATE</div>
+                        <div class="picker" role="group" aria-label="Choose date, day month year">
+                            <div class="wheel" tabindex="0" role="group" aria-label="Day"></div>
+                            <span class="sep">/</span>
+                            <div class="wheel" tabindex="0" role="group" aria-label="Month"></div>
+                            <span class="sep">/</span>
+                            <div class="wheel wheel-year" tabindex="0" role="group" aria-label="Year"></div>
+                        </div>
+                        <div class="countdown"></div>
+                        <div class="status"></div>
+                    </div>
+                </article>
+            </section>
+        </main>
+        <footer>// © 2026 MANDIP</footer>
+        <script>
+            "use strict";
+            const IST_OFFSET = "+05:30";
+            const DAY = 86400000;
+            const HOUR = 3600000;
+            const countdownHTML = (diff) =>
+                diff < HOUR
+                    ? `<span class="days">${Math.min(59, Math.ceil(diff / 60000))}M</span>`
+                    : `<span class="days">${Math.floor(diff / DAY)}D</span><span class="hours">${Math.floor((diff % DAY) / HOUR)}H</span>`;
+            const todayIST = (time = Date.now()) =>
+                new Date(time).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+            const startOfDayIST = (date) => Date.parse(`${date}T00:00:00${IST_OFFSET}`);
+            const widgets = [...document.querySelectorAll(".countdown-widget")].map((widget) => ({
+                countdown: widget.querySelector(".countdown"),
+                status: widget.querySelector(".status"),
+                date: widget.dataset.date,
+            }));
+            function updateCountdowns() {
+                const now = Date.now();
+                const today = todayIST();
+                widgets.forEach(({ countdown, status, date }) => {
+                    countdown.classList.remove("today", "finished");
+                    if (date === today) {
+                        countdown.textContent = "EXAM TODAY";
+                        countdown.classList.add("today");
+                        status.textContent = "// ALL THE BEST";
+                        return;
+                    }
+                    if (date < today) {
+                        countdown.textContent = "EXAM DAY PASSED";
+                        countdown.classList.add("finished");
+                        status.textContent = "// EXAMINATION DATE REACHED";
+                        return;
+                    }
+                    countdown.innerHTML = countdownHTML(startOfDayIST(date) - now);
+                    status.textContent = "// TIME REMAINING";
+                });
+            }
+            updateCountdowns();
+            if (matchMedia("(hover: hover)").matches) {
+                document.querySelectorAll(".countdown-widget").forEach((widget) => {
+                    let frame = 0;
+                    widget.addEventListener("pointermove", ({ clientX, clientY }) => {
+                        cancelAnimationFrame(frame);
+                        frame = requestAnimationFrame(() => {
+                            const rect = widget.getBoundingClientRect();
+                            const flipped = widget.classList.contains("flipped");
+                            widget.style.setProperty(
+                                "--mx",
+                                `${flipped ? rect.right - clientX : clientX - rect.left}px`
+                            );
+                            widget.style.setProperty("--my", `${clientY - rect.top}px`);
+                        });
+                    });
+                });
+            }
+            const ITEM = 32;
+            const pad = (n) => String(n).padStart(2, "0");
+            const card = document.querySelector(".flip");
+            const picker = card.querySelector(".picker");
+            const result = card.querySelector(".back .countdown");
+            const note = card.querySelector(".back .status");
+            const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+            const [startYear, startMonth, startDay] = todayIST(Date.now() + DAY)
+                .split("-")
+                .map(Number);
+            const [dayWheel, monthWheel, yearWheel] = picker.querySelectorAll(".wheel");
+            const columns = [
+                { wheel: dayWheel, first: 1, count: 31, start: startDay },
+                { wheel: monthWheel, first: 1, count: 12, start: startMonth },
+                { wheel: yearWheel, first: startYear, count: 7, start: startYear },
+            ];
+            let settle;
+            function calculate(day, month, year) {
+                result.classList.remove("today", "finished");
+                const date = `${year}-${pad(month)}-${pad(day)}`;
+                if (date === todayIST()) {
+                    result.textContent = "TODAY";
+                    result.classList.add("today");
+                    note.textContent = "// SELECTED DATE IS TODAY";
+                    return;
+                }
+                const diff = startOfDayIST(date) - Date.now();
+                if (diff <= 0) {
+                    result.textContent = "DATE PASSED";
+                    result.classList.add("finished");
+                    note.textContent = "// PICK A FUTURE DATE";
+                    return;
+                }
+                result.innerHTML = countdownHTML(diff);
+                note.textContent = "// TIME REMAINING";
+            }
+            function update() {
+                const [day, month, year] = columns.map(({ wheel, first, count }) => {
+                    const index = Math.min(count - 1, Math.max(0, Math.round(wheel.scrollTop / ITEM)));
+                    [...wheel.children].forEach((item, i) => item.classList.toggle("active", i === index));
+                    return first + index;
+                });
+                const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+                clearTimeout(settle);
+                settle = setTimeout(() => {
+                    if (day > lastDay) dayWheel.scrollTo({ top: (lastDay - 1) * ITEM, behavior: "smooth" });
+                }, 150);
+                calculate(Math.min(day, lastDay), month, year);
+            }
+            function flip() {
+                card.classList.toggle("flipped");
+                if (!reduceMotion.matches) {
+                    card.animate([{ scale: 1 }, { scale: 1.07, offset: 0.5 }, { scale: 1 }], {
+                        duration: 900,
+                        easing: "cubic-bezier(.65,0,.35,1)",
+                    });
+                }
+            }
+            picker.style.setProperty("--item", `${ITEM}px`);
+            columns.forEach(({ wheel, first, count, start }) => {
+                wheel.innerHTML = Array.from({ length: count }, (_, i) => `<div>${pad(first + i)}</div>`).join("");
+                wheel.scrollTop = (start - first) * ITEM;
+                wheel.addEventListener("scroll", update);
+                wheel.addEventListener("click", (event) => {
+                    const index = [...wheel.children].indexOf(event.target);
+                    if (index >= 0) wheel.scrollTo({ top: index * ITEM, behavior: "smooth" });
+                });
+            });
+            card.addEventListener("click", (event) => {
+                if (!event.target.closest(".picker")) flip();
+            });
+            card.addEventListener("keydown", (event) => {
+                const open = event.target === card && (event.key === "Enter" || event.key === " ");
+                const close = event.key === "Escape" && card.classList.contains("flipped");
+                if (open || close) {
+                    event.preventDefault();
+                    card.focus();
+                    flip();
+                }
+            });
+            update();
+            setInterval(() => {
+                updateCountdowns();
+                update();
+            }, 60000);
+        </script>
+    </body>
+</html>

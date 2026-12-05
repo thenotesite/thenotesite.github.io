@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Premium Click Counter</title>
+<link rel="icon" type="image/png" href="lib/icon/home.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
+<style>
+  :root {
+    color-scheme: dark;
+    --rose-light: #ffe3f0;
+    --rose: #ff7fb8;
+    --rose-deep: #b81d62;
+    --text: #fbeef4;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 20px;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255, 127, 184, 0.13), transparent 72%),
+      radial-gradient(ellipse 55% 40% at 8% 6%, rgba(255, 214, 235, 0.09), transparent 72%),
+      radial-gradient(ellipse 55% 40% at 94% 94%, rgba(184, 29, 98, 0.09), transparent 72%),
+      linear-gradient(160deg, #26113c 0%, #140a24 40%, #06030b 66%, #1f0e30 100%);
+    background-attachment: fixed;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card {
+    width: 100%;
+    padding: 20px;
+  }
+
+  .display {
+    height: clamp(130px, 38vw, 170px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    filter: drop-shadow(0 6px 30px rgba(255, 127, 184, 0.24));
+  }
+  #count {
+    font-family: "Anton", Impact, "Arial Narrow", sans-serif;
+    font-size: calc(clamp(5rem, 30vw, 9.5rem) * var(--fit, 1));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #fff6fa 0%, #ffc4df 28%, #ff7fb8 55%, #ffdcec 80%, #c2276d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  button {
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    transition: transform 0.18s ease, box-shadow 0.25s ease;
+  }
+  button svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  button:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
+
+  .minus {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, rgba(255, 214, 235, 0.20), rgba(255, 127, 184, 0.10), rgba(184, 29, 98, 0.18));
+    box-shadow: 0 0 0 1px rgba(255, 127, 184, 0.38) inset, 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 14px 30px -14px rgba(0, 0, 0, 0.95);
+  }
+  .minus:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.34), rgba(255, 127, 184, 0.18), rgba(184, 29, 98, 0.32)); transform: translateY(-2px); }
+  .minus svg { width: 20px; height: 20px; stroke-width: 1.6; stroke: url(#iconGrad); }
+
+  .plus {
+    width: 68px;
+    height: 68px;
+    color: #2a0618;
+    background: linear-gradient(135deg, var(--rose-light) 0%, var(--rose) 50%, var(--rose-deep) 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 18px 40px -12px rgba(255, 214, 235, 0.42);
+  }
+  .plus:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 26px 56px -12px rgba(255, 214, 235, 0.6); }
+  .plus svg { width: 27px; height: 27px; stroke-width: 2; }
+
+  .reset {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, rgba(255, 214, 235, 0.14), rgba(255, 127, 184, 0.08), rgba(184, 29, 98, 0.14));
+    box-shadow: 0 0 0 1px rgba(255, 127, 184, 0.30) inset;
+  }
+  .reset:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.28), rgba(255, 127, 184, 0.15), rgba(184, 29, 98, 0.26)); }
+  .reset svg { width: 18px; height: 18px; stroke-width: 1.6; stroke: url(#iconGrad); transition: transform 0.35s ease; }
+  .reset:hover svg { transform: rotate(-90deg); }
+
+  /* After the hover rules so a press always wins over hover lift */
+  .minus:active, .plus:active, .reset:active { transform: scale(0.93); }
+
+  @media (prefers-reduced-motion: reduce) {
+    button, button svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="iconGrad" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">
+        <stop offset="0" stop-color="#ffe3f0"/>
+        <stop offset="0.5" stop-color="#ff7fb8"/>
+        <stop offset="1" stop-color="#e0488f"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <main class="card">
+    <div class="display"><div id="count" role="status">0</div></div>
+
+    <div class="controls">
+      <button class="minus" id="decrease-btn" aria-label="Decrease">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="plus" id="increase-btn" aria-label="Increase">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="reset" id="reset-btn" aria-label="Reset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const countEl = document.getElementById("count");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let count = 0;
+
+      try { count = parseInt(localStorage.getItem("count"), 10) || 0; }
+      catch { /* storage unavailable: start from 0 */ }
+
+      // Shrink the number only when it would overflow the display
+      function fit() {
+        countEl.style.setProperty("--fit", 1);
+        const available = countEl.parentElement.clientWidth * 0.96;
+        countEl.style.setProperty("--fit", Math.min(1, available / countEl.offsetWidth));
+      }
+
+      function render(direction) {
+        countEl.textContent = count;
+        fit();
+
+        if (direction && !reduceMotion) {
+          countEl.animate(
+            [
+              { transform: "translateY(" + (direction > 0 ? "28%" : "-28%") + ") scale(0.94)", opacity: 0.3 },
+              { transform: "translateY(0) scale(1)", opacity: 1 }
+            ],
+            { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }
+          );
+        }
+      }
+
+      function update(value, direction) {
+        count = value;
+        try { localStorage.setItem("count", count); }
+        catch { /* storage unavailable: count is not saved */ }
+        render(direction);
+      }
+
+      document.getElementById("increase-btn").addEventListener("click", function () { update(count + 1, 1); });
+      document.getElementById("decrease-btn").addEventListener("click", function () { update(count - 1, -1); });
+      document.getElementById("reset-btn").addEventListener("click", function () { update(0, -1); });
+
+      window.addEventListener("resize", fit);
+      document.fonts.addEventListener("loadingdone", fit);
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" name="viewport" />
+        <link rel="icon" type="image/png" href="icon.png" />
+        <meta name="theme-color" content="#191713" />
+        <title>WhiteBoard</title>
+        <link rel="stylesheet" href="./src/quickdraw.css" />
+
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+            }
+
+            #board {
+                width: 100%;
+                height: 100%;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div id="board"></div>
+
+        <script type="module">
+            import { createQuickdraw } from "./src/index.js";
+
+            const KEY = "WhiteBoardV1";
+
+            let saved = null;
+
+            try {
+                saved = JSON.parse(localStorage.getItem(KEY));
+            } catch (e) {
+                console.warn("Failed to load saved board", e);
+            }
+
+            const board = createQuickdraw({
+                container: document.getElementById("board"),
+                theme: saved?.theme ?? "dark",
+                grid: saved?.grid ?? "crosses",
+                camera: saved?.camera,
+                watermark: false,
+                styles: {
+                    color: "black",
+                    font: "mono",
+                },
+            });
+
+            window.whiteboard = board;
+
+            const { editor } = board;
+
+            // Restore previous whiteboard
+            if (saved?.doc) {
+                try {
+                    editor.store.loadSnapshot(saved.doc);
+
+                    // Automatically fit saved drawings
+                    editor.fitContent();
+                } catch (e) {
+                    console.warn("Failed to restore saved board", e);
+                }
+            }
+
+            // Update browser theme color
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+            function syncThemeColor() {
+                themeMeta.content = editor.theme.background;
+            }
+
+            editor.on("theme", syncThemeColor);
+            syncThemeColor();
+
+            // Autosave
+            let timer;
+
+            function save() {
+                clearTimeout(timer);
+
+                try {
+                    localStorage.setItem(
+                        KEY,
+                        JSON.stringify({
+                            doc: editor.store.getSnapshot(),
+                            camera: editor.camera,
+                            theme: editor.theme.id,
+                            grid: editor.grid,
+                        })
+                    );
+                } catch (e) {
+                    console.warn("Autosave failed", e);
+                }
+            }
+
+            function queueSave() {
+                clearTimeout(timer);
+                timer = setTimeout(save, 400);
+            }
+
+            // Listen for drawing changes
+            editor.store.listen(queueSave);
+
+            // Listen for camera, theme and grid changes
+            ["camera", "theme", "grid"].forEach((name) => {
+                editor.on(name, queueSave);
+            });
+
+            // Save immediately when the page is hidden or closed
+            window.addEventListener("pagehide", () => {
+                clearTimeout(timer);
+                save();
+            });
+
+            // Save when switching tabs or minimizing
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "hidden") {
+                    save();
+                }
+            });
+
+            // Focus whiteboard
+            editor.container.focus({ preventScroll: true });
+        </script>
+    </body>
+</html>

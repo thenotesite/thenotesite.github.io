@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#03040a" />
+    <link rel="icon" type="image/png" href="lib/icon/Upload.png" />
+    <title>Secure File Drop</title>
+
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #03040a;
+      }
+
+      iframe {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <iframe
+      src="###"
+      title="Secure File Drop"
+      allow="screen-wake-lock; autoplay"
+      allowfullscreen
+    ></iframe>
+
+    <script>
+      let wakeLock = null;
+
+      async function keepScreenOn() {
+        if (!("wakeLock" in navigator)) return;
+        if (document.hidden) return;
+        if (wakeLock && !wakeLock.released) return;
+
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+
+          wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+          });
+        } catch (err) {
+          console.log("Wake Lock Error:", err);
+        }
+      }
+
+      keepScreenOn();
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          keepScreenOn();
+        }
+      });
+    </script>
+  </body>
+</html>
