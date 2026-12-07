@@ -15,6 +15,7 @@
     --rose: #ff7fb8;
     --rose-deep: #b81d62;
     --text: #fbeef4;
+    --u: min(100vw / 240, 100dvh / 285, 1.6px);
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -27,7 +28,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    padding: 20px;
+    padding: calc(var(--u) * 12);
+    overflow-x: hidden;
     background:
       radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255, 127, 184, 0.13), transparent 72%),
       radial-gradient(ellipse 55% 40% at 8% 6%, rgba(255, 214, 235, 0.09), transparent 72%),
@@ -38,14 +40,15 @@
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-
   .card {
-    width: 100%;
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--u) * 216);
+    height: calc(var(--u) * 261);
   }
-
   .display {
-    height: clamp(130px, 38vw, 170px);
+    flex: 1;
+    min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -54,8 +57,7 @@
   }
   #count {
     font-family: "Anton", Impact, "Arial Narrow", sans-serif;
-    font-size: calc(clamp(5rem, 30vw, 9.5rem) * var(--fit, 1));
-    font-weight: 400;
+    font-size: calc(var(--u) * 136 * var(--fit, 1));
     line-height: 1;
     letter-spacing: 0.02em;
     white-space: nowrap;
@@ -66,19 +68,19 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-
   .controls {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 15px;
-    margin-top: 20px;
+    flex: none;
+    gap: calc(var(--u) * 14);
+    margin-top: calc(var(--u) * 14);
   }
-
   button {
     border: 0;
     border-radius: 50%;
     cursor: pointer;
+    touch-action: manipulation;
     display: grid;
     place-items: center;
     color: var(--text);
@@ -86,39 +88,35 @@
   }
   button svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
   button:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; }
-
   .minus {
-    width: 56px;
-    height: 56px;
+    width: calc(var(--u) * 52);
+    height: calc(var(--u) * 52);
     background: linear-gradient(135deg, rgba(255, 214, 235, 0.20), rgba(255, 127, 184, 0.10), rgba(184, 29, 98, 0.18));
     box-shadow: 0 0 0 1px rgba(255, 127, 184, 0.38) inset, 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 14px 30px -14px rgba(0, 0, 0, 0.95);
   }
-  .minus:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.34), rgba(255, 127, 184, 0.18), rgba(184, 29, 98, 0.32)); transform: translateY(-2px); }
-  .minus svg { width: 20px; height: 20px; stroke-width: 1.6; stroke: url(#iconGrad); }
-
+  .minus svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); stroke-width: 1.6; stroke: url(#iconGrad); }
   .plus {
-    width: 68px;
-    height: 68px;
+    width: calc(var(--u) * 64);
+    height: calc(var(--u) * 64);
     color: #2a0618;
     background: linear-gradient(135deg, var(--rose-light) 0%, var(--rose) 50%, var(--rose-deep) 100%);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 18px 40px -12px rgba(255, 214, 235, 0.42);
   }
-  .plus:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 26px 56px -12px rgba(255, 214, 235, 0.6); }
-  .plus svg { width: 27px; height: 27px; stroke-width: 2; }
-
+  .plus svg { width: calc(var(--u) * 26); height: calc(var(--u) * 26); stroke-width: 2; }
   .reset {
-    width: 42px;
-    height: 42px;
+    width: calc(var(--u) * 40);
+    height: calc(var(--u) * 40);
     background: linear-gradient(135deg, rgba(255, 214, 235, 0.14), rgba(255, 127, 184, 0.08), rgba(184, 29, 98, 0.14));
     box-shadow: 0 0 0 1px rgba(255, 127, 184, 0.30) inset;
   }
-  .reset:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.28), rgba(255, 127, 184, 0.15), rgba(184, 29, 98, 0.26)); }
-  .reset svg { width: 18px; height: 18px; stroke-width: 1.6; stroke: url(#iconGrad); transition: transform 0.35s ease; }
-  .reset:hover svg { transform: rotate(-90deg); }
-
-  /* After the hover rules so a press always wins over hover lift */
+  .reset svg { width: calc(var(--u) * 18); height: calc(var(--u) * 18); stroke-width: 1.6; stroke: url(#iconGrad); transition: transform 0.35s ease; }
+  @media (hover: hover) {
+    .minus:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.34), rgba(255, 127, 184, 0.18), rgba(184, 29, 98, 0.32)); transform: translateY(-2px); }
+    .plus:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 26px 56px -12px rgba(255, 214, 235, 0.6); }
+    .reset:hover { background: linear-gradient(135deg, rgba(255, 214, 235, 0.28), rgba(255, 127, 184, 0.15), rgba(184, 29, 98, 0.26)); }
+    .reset:hover svg { transform: rotate(-90deg); }
+  }
   .minus:active, .plus:active, .reset:active { transform: scale(0.93); }
-
   @media (prefers-reduced-motion: reduce) {
     button, button svg { transition: none; }
   }
@@ -134,10 +132,8 @@
       </linearGradient>
     </defs>
   </svg>
-
   <main class="card">
     <div class="display"><div id="count" role="status">0</div></div>
-
     <div class="controls">
       <button class="minus" id="decrease-btn" aria-label="Decrease">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
@@ -150,29 +146,26 @@
       </button>
     </div>
   </main>
-
   <script>
     (function () {
       "use strict";
-
       const countEl = document.getElementById("count");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const LIMIT = 999999999;
+      const clamp = (value) => Math.max(-LIMIT, Math.min(LIMIT, value));
       let count = 0;
-
-      try { count = parseInt(localStorage.getItem("count"), 10) || 0; }
-      catch { /* storage unavailable: start from 0 */ }
-
-      // Shrink the number only when it would overflow the display
+      try { count = clamp(parseInt(localStorage.getItem("count"), 10) || 0); }
+      catch {}
       function fit() {
         countEl.style.setProperty("--fit", 1);
-        const available = countEl.parentElement.clientWidth * 0.96;
-        countEl.style.setProperty("--fit", Math.min(1, available / countEl.offsetWidth));
+        const width = countEl.offsetWidth;
+        if (!width) return;
+        const available = countEl.parentElement.clientWidth;
+        countEl.style.setProperty("--fit", Math.min(1, available / width));
       }
-
       function render(direction) {
         countEl.textContent = count;
         fit();
-
         if (direction && !reduceMotion) {
           countEl.animate(
             [
@@ -183,21 +176,17 @@
           );
         }
       }
-
       function update(value, direction) {
-        count = value;
+        count = clamp(value);
         try { localStorage.setItem("count", count); }
-        catch { /* storage unavailable: count is not saved */ }
+        catch {}
         render(direction);
       }
-
       document.getElementById("increase-btn").addEventListener("click", function () { update(count + 1, 1); });
       document.getElementById("decrease-btn").addEventListener("click", function () { update(count - 1, -1); });
       document.getElementById("reset-btn").addEventListener("click", function () { update(0, -1); });
-
-      window.addEventListener("resize", fit);
+      new ResizeObserver(fit).observe(countEl.parentElement);
       document.fonts.addEventListener("loadingdone", fit);
-
       render();
     })();
   </script>
