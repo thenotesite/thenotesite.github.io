@@ -17,6 +17,7 @@ A collection of my websites and online tools.
 9. [CountDown](https://thenotesite.github.io/CountDown.html)
 10. [YouTube](https://thenotesite.github.io/YouTube/KS.html)
 11. [Wish](https://thenotesite.github.io/wish/index.html)
+12. [POS](https://thenotesite.github.io/POS.html)
 
 ---
 
