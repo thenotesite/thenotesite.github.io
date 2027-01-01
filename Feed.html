@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Editorial &amp; Explained</title>
+        <link rel="icon" type="image/png" href="lib/icon/feed.png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap"
+        />
+        <style>
+            :root {
+                color-scheme: light;
+                --paper: #ffffff;
+                --ink: #141414;
+                --muted: #6b6660;
+                --accent: #7d1f24;
+                --rule: #dcd8d2;
+                --beam: linear-gradient(90deg, var(--ink), var(--accent) 60%, transparent);
+                --display: "Libre Caslon Display", Georgia, serif;
+                --serif: "Libre Caslon Text", Georgia, serif;
+                --fancy: "Bodoni Moda", Didot, Georgia, serif;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                scroll-behavior: smooth;
+                scrollbar-width: none;
+            }
+
+            ::-webkit-scrollbar {
+                display: none;
+            }
+
+            body {
+                min-height: 100vh;
+                background:
+                    linear-gradient(transparent, var(--paper) 520px),
+                    repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 80px) center top,
+                    repeating-linear-gradient(var(--rule) 0 1px, transparent 1px 80px),
+                    var(--paper);
+                background-repeat: no-repeat, repeat, repeat;
+                color: var(--ink);
+                font-family: var(--serif);
+                padding: 28px 32px 48px;
+                -webkit-font-smoothing: antialiased;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+
+            a {
+                color: inherit;
+                text-decoration: none;
+                transition: color 0.2s;
+            }
+            a:hover {
+                color: var(--accent);
+            }
+            a:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+
+            h1,
+            h2,
+            h3 {
+                font-family: var(--display);
+                font-weight: 400;
+                line-height: 1.15;
+            }
+
+            .container {
+                max-width: 1180px;
+                margin: 0 auto;
+            }
+
+            .masthead {
+                text-align: center;
+            }
+
+            .edition-date {
+                display: inline-block;
+                padding: 8px 0;
+                font-size: 0.74rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+            }
+
+            h1 {
+                font-size: clamp(2.5rem, 10vw, 7.5rem);
+                letter-spacing: -0.02em;
+                padding-top: 26px;
+            }
+
+            .amp {
+                color: var(--accent);
+            }
+
+            .section {
+                margin-top: 72px;
+                scroll-margin-top: 24px;
+            }
+
+            h2 {
+                font-size: clamp(2rem, 4vw, 3rem);
+                letter-spacing: 0.01em;
+                padding-bottom: 16px;
+                background: var(--beam) bottom left / 45% 1px no-repeat;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 32px;
+                margin-top: 30px;
+            }
+
+            .column {
+                padding: 6px 28px 10px;
+                border: 1px solid var(--rule);
+                border-radius: 4px 28px;
+                background: var(--paper);
+                box-shadow: 0 30px 60px -34px rgba(20, 20, 20, 0.2);
+            }
+
+            h3 {
+                font-size: 1.7rem;
+                padding: 20px 0 16px;
+                background: var(--beam) bottom left / 72px 3px no-repeat;
+            }
+
+            .feed {
+                min-height: 160px;
+            }
+
+            ol {
+                list-style: none;
+                counter-reset: story;
+            }
+
+            li {
+                display: grid;
+                grid-template-columns: 50px minmax(0, 1fr);
+                padding: 20px 0;
+                border-bottom: 1px solid var(--rule);
+                counter-increment: story;
+            }
+
+            li:last-child {
+                border-bottom: 0;
+            }
+
+            li::before {
+                content: counter(story, decimal-leading-zero);
+                grid-row: span 2;
+                font: 400 1.9rem/1.1 var(--display);
+                color: transparent;
+                -webkit-text-stroke: 1px var(--ink);
+                transition: -webkit-text-stroke-color 0.2s;
+            }
+
+            li:hover::before {
+                -webkit-text-stroke-color: var(--accent);
+            }
+
+            li a {
+                font-size: 1.16rem;
+                line-height: 1.6;
+                text-wrap: pretty;
+                overflow-wrap: anywhere;
+            }
+
+            time {
+                font-variant-numeric: tabular-nums;
+            }
+
+            li time {
+                grid-column: 2;
+                margin-top: 9px;
+                font-size: 0.7rem;
+                letter-spacing: 0.18em;
+                color: var(--muted);
+            }
+
+            .status-note {
+                font: 400 1.05rem/1.5 var(--serif);
+                color: var(--muted);
+                padding: 22px 0;
+            }
+
+            .more-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 20px;
+                margin-top: 30px;
+            }
+
+            .more-link {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 110px;
+                padding: 16px 4px;
+                font: 400 clamp(0.7rem, 3.7vw, 1.75rem) / 1.2 var(--display);
+                font-variant-ligatures: none;
+                text-wrap: balance;
+                border: 1px solid var(--rule);
+                border-radius: 4px 28px;
+                text-align: center;
+                transition:
+                    color 0.25s,
+                    border-color 0.25s,
+                    transform 0.25s;
+            }
+
+            .more-link:hover,
+            .more-link:focus-visible {
+                border-color: var(--accent);
+                transform: translateY(-4px);
+            }
+
+            footer {
+                margin-top: 72px;
+                padding-top: 26px;
+                text-align: center;
+                font-family: var(--fancy);
+                letter-spacing: 0.03em;
+                color: var(--muted);
+            }
+
+            @media (max-width: 799px) {
+                .grid {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+            }
+
+            @media (max-width: 540px) {
+                body {
+                    padding: 18px 14px 36px;
+                }
+                .edition-date {
+                    font-size: 0.62rem;
+                    letter-spacing: 0.16em;
+                }
+                .section {
+                    margin-top: 48px;
+                }
+                .column {
+                    padding: 4px 16px 8px;
+                }
+                li {
+                    grid-template-columns: 40px minmax(0, 1fr);
+                }
+                .more-grid {
+                    gap: 6px;
+                }
+                .more-link {
+                    min-height: 64px;
+                    border-radius: 3px 16px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                html {
+                    scroll-behavior: auto;
+                }
+                a,
+                li::before,
+                .more-link {
+                    transition: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header class="masthead">
+                <time class="edition-date" id="edition-date"></time>
+                <h1>
+                    <a href="#sectionEditorial">Editorial</a>
+                    <span class="amp">&amp;</span>
+                    <a href="#sectionExplained">Explained</a>
+                </h1>
+            </header>
+
+            <main>
+                <section class="section" id="sectionEditorial">
+                    <h2>Editorial</h2>
+                    <div class="grid">
+                        <article class="column">
+                            <h3>
+                                <a
+                                    href="https://indianexpress.com/todays-paper/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >The Indian Express</a
+                                >
+                            </h3>
+                            <div
+                                class="feed"
+                                data-feed="https://indianexpress.com/section/opinion/editorials/feed/"
+                            ></div>
+                        </article>
+                        <article class="column">
+                            <h3>
+                                <a href="https://epaper.thehindu.com/reader" target="_blank" rel="noopener noreferrer"
+                                    >The Hindu</a
+                                >
+                            </h3>
+                            <div
+                                class="feed"
+                                data-feed="https://www.thehindu.com/opinion/editorial/feeder/default.rss"
+                            ></div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="section" id="sectionExplained">
+                    <h2>Explained</h2>
+                    <div class="grid">
+                        <article class="column">
+                            <h3>
+                                <a
+                                    href="https://indianexpress.com/section/explained/explained-economics/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >Economics</a
+                                >
+                            </h3>
+                            <div
+                                class="feed"
+                                data-feed="https://indianexpress.com/section/explained/explained-economics/feed/"
+                            ></div>
+                        </article>
+                        <article class="column">
+                            <h3>
+                                <a
+                                    href="https://indianexpress.com/section/explained/explained-sci-tech/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    >Sci-Tech</a
+                                >
+                            </h3>
+                            <div
+                                class="feed"
+                                data-feed="https://indianexpress.com/section/explained/explained-sci-tech/feed/"
+                            ></div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>More Editorials</h2>
+                    <div class="more-grid">
+                        <a
+                            class="more-link"
+                            href="https://www.thehindubusinessline.com/opinion/editorial/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >BusinessLine Editorial</a
+                        >
+                        <a
+                            class="more-link"
+                            href="https://www.jansatta.com/editorial/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Jansatta Editorial</a
+                        >
+                        <a
+                            class="more-link"
+                            href="https://www.jansatta.com/opinion/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Jansatta Opinion</a
+                        >
+                    </div>
+                </section>
+            </main>
+
+            <footer>© MANDIP - All Rights Reserved.</footer>
+        </div>
+
+        <script>
+            const API_URL = "https://api.rss2json.com/v1/api.json?rss_url=";
+            const MAX_ITEMS = 7;
+
+            const monthName = new Intl.DateTimeFormat("en-US", { month: "short" });
+            const pad = (number) => String(number).padStart(2, "0");
+
+            function formatStamp(time) {
+                const date = new Date(time);
+                const month = monthName.format(date).toUpperCase();
+                return `${pad(date.getDate())} ${month} ${date.getFullYear()} - ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            }
+
+            const decoder = document.createElement("textarea");
+
+            function decodeEntities(text) {
+                decoder.innerHTML = text || "";
+                return decoder.value;
+            }
+
+            function toTime(pubDate) {
+                return Date.parse(String(pubDate).replace(" ", "T") + "Z") || 0;
+            }
+
+            function showStatus(container, message) {
+                const note = document.createElement("p");
+                note.className = "status-note";
+                note.textContent = message;
+                container.replaceChildren(note);
+            }
+
+            function createStory(item) {
+                const story = document.createElement("li");
+                const link = document.createElement("a");
+                link.textContent = decodeEntities(item.title);
+                if (/^https?:\/\//i.test(item.link)) {
+                    link.href = item.link;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                }
+                story.append(link);
+
+                const time = toTime(item.pubDate);
+                if (time) {
+                    const stamp = document.createElement("time");
+                    stamp.dateTime = new Date(time).toISOString();
+                    stamp.textContent = formatStamp(time);
+                    story.append(stamp);
+                }
+                return story;
+            }
+
+            async function loadFeed(container) {
+                showStatus(container, "Loading…");
+                try {
+                    const response = await fetch(API_URL + encodeURIComponent(container.dataset.feed));
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    const data = await response.json();
+                    if (data.status !== "ok" || !Array.isArray(data.items) || data.items.length === 0) {
+                        showStatus(container, "No articles available.");
+                        return;
+                    }
+
+                    const list = document.createElement("ol");
+                    list.append(
+                        ...data.items
+                            .sort((a, b) => toTime(b.pubDate) - toTime(a.pubDate))
+                            .slice(0, MAX_ITEMS)
+                            .map(createStory)
+                    );
+                    container.replaceChildren(list);
+                } catch {
+                    showStatus(container, "Couldn’t load this feed. Refresh the page to try again.");
+                }
+            }
+
+            const today = new Date();
+            const editionDate = document.getElementById("edition-date");
+            editionDate.dateTime = today.toLocaleDateString("en-CA");
+            editionDate.textContent = today.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+            });
+
+            document.querySelectorAll("[data-feed]").forEach(loadFeed);
+        </script>
+    </body>
+</html>

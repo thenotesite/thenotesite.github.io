@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>FFmpeg Terminal</title>
+        <link rel="icon" type="image/png" href="lib/icon/ffmpeg.png" />
+        <meta name="theme-color" content="#030409" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                /* Premium rare-diamond palette: icy white, Hope blue, lavender, blush pink, champagne */
+                --d-ice: #eaf8ff;
+                --d-blue: #8fd0ff;
+                --d-violet: #c4b5fd;
+                --d-pink: #f6b8d4;
+                --d-red: #f6b8d4;
+                --d-yellow: #f5e2bb;
+                --d-green: #bdf0e6;
+
+                --diamond: linear-gradient(
+                    120deg,
+                    var(--d-ice) 0%,
+                    var(--d-blue) 26%,
+                    var(--d-violet) 50%,
+                    var(--d-pink) 74%,
+                    var(--d-yellow) 100%
+                );
+
+                --bg-canvas: #04060c;
+                --bg-term: #080b14;
+                --bg-field: #060811;
+                --border: #222640;
+                --text-main: #e8eaf6;
+                --text-dim: #7c82a6;
+                --ok: #bdf0e6;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                height: 100%;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+                background-color: var(--bg-canvas);
+                background-image: radial-gradient(ellipse at 15% 10%, rgba(143, 208, 255, 0.11), transparent 45%),
+                    radial-gradient(ellipse at 85% 20%, rgba(246, 184, 212, 0.09), transparent 45%),
+                    radial-gradient(ellipse at 50% 100%, rgba(245, 226, 187, 0.06), transparent 50%);
+                color: var(--text-main);
+                padding: 24px 16px;
+                display: flex;
+                justify-content: center;
+                align-items: center; /* vertical + horizontal centering */
+            }
+
+            .term {
+                width: 100%;
+                max-width: 620px;
+                border: 1.5px solid transparent;
+                border-radius: 14px;
+                overflow: hidden;
+                /* dark fill inside, animated diamond gradient on the border */
+                background:
+                    linear-gradient(var(--bg-term), var(--bg-term)) padding-box,
+                    linear-gradient(
+                            120deg,
+                            var(--d-ice),
+                            var(--d-blue),
+                            var(--d-violet),
+                            var(--d-pink),
+                            var(--d-yellow),
+                            var(--d-ice)
+                        )
+                        border-box;
+                background-size:
+                    100% 100%,
+                    300% 300%;
+                animation: facet 12s linear infinite;
+                box-shadow:
+                    0 24px 64px rgba(0, 0, 0, 0.75),
+                    0 0 60px rgba(196, 181, 253, 0.1);
+            }
+
+            @keyframes facet {
+                to {
+                    background-position:
+                        0 0,
+                        300% 0;
+                }
+            }
+
+            .term-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 12px 16px;
+                background: #080a13;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .dots {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+            }
+
+            .dot {
+                width: 11px;
+                height: 11px;
+                border-radius: 50%;
+            }
+            .dot.r {
+                background: var(--d-pink);
+            }
+            .dot.y {
+                background: var(--d-yellow);
+            }
+            .dot.g {
+                background: var(--d-blue);
+            }
+
+            .term-title {
+                font-size: 12px;
+                color: var(--text-dim);
+                letter-spacing: 0.03em;
+                margin-left: 6px;
+            }
+
+            .term-tag {
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--d-violet);
+                background: rgba(196, 181, 253, 0.08);
+                border: 1px solid rgba(196, 181, 253, 0.35);
+                padding: 2px 8px;
+                border-radius: 999px;
+            }
+
+            .term-body {
+                padding: 20px;
+            }
+
+            .field {
+                margin-bottom: 14px;
+            }
+
+            label {
+                display: block;
+                font-size: 12px;
+                color: var(--text-dim);
+                margin-bottom: 6px;
+            }
+
+            label span {
+                font-weight: 700;
+                background: var(--diamond);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            input {
+                width: 100%;
+                padding: 10px 12px;
+                font-family: inherit;
+                font-size: 13px;
+                color: var(--text-main);
+                background: var(--bg-field);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                outline: none;
+                transition:
+                    border-color 0.15s ease,
+                    box-shadow 0.15s ease;
+            }
+
+            input:focus {
+                border-color: var(--d-violet);
+                box-shadow:
+                    0 0 0 3px rgba(196, 181, 253, 0.18),
+                    0 0 18px rgba(246, 184, 212, 0.1);
+            }
+
+            input[type="file"]::file-selector-button {
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 700;
+                color: #080b14;
+                background: var(--diamond);
+                border: 0;
+                border-radius: 6px;
+                padding: 6px 11px;
+                margin-right: 12px;
+                cursor: pointer;
+            }
+
+            .cmd-box {
+                margin-top: 18px;
+                background: var(--bg-canvas);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 14px;
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .prompt {
+                font-weight: 700;
+                user-select: none;
+                line-height: 1.55;
+                color: var(--d-blue);
+            }
+
+            pre {
+                margin: 0;
+                flex: 1;
+                font-family: inherit;
+                font-size: 13px;
+                line-height: 1.55;
+                color: var(--d-ice);
+                white-space: pre-wrap;
+                word-break: break-all;
+            }
+
+            .actions {
+                margin-top: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            button {
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 700;
+                padding: 9px 18px;
+                border-radius: 7px;
+                border: 0;
+                background: var(--diamond);
+                background-size: 160% 100%;
+                color: #080b14;
+                cursor: pointer;
+                transition:
+                    background-position 0.3s ease,
+                    box-shadow 0.2s ease,
+                    transform 0.1s ease;
+            }
+
+            button:hover {
+                background-position: 100% 0;
+                box-shadow: 0 0 20px rgba(196, 181, 253, 0.35);
+            }
+
+            button:active {
+                transform: translateY(1px);
+            }
+
+            button:focus-visible {
+                outline: 2px solid var(--d-blue);
+                outline-offset: 2px;
+            }
+
+            button.copied {
+                background: var(--ok);
+                box-shadow: 0 0 20px rgba(189, 240, 230, 0.35);
+            }
+
+            .status {
+                font-size: 12px;
+                color: var(--ok);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .term {
+                    animation: none;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="term">
+            <div class="term-bar">
+                <div class="dots">
+                    <span class="dot r"></span>
+                    <span class="dot y"></span>
+                    <span class="dot g"></span>
+                    <span class="term-title">ffmpeg — bash</span>
+                </div>
+                <span class="term-tag">-c copy</span>
+            </div>
+
+            <div class="term-body">
+                <div class="field">
+                    <label for="mediaFile"><span>$</span> select video or audio file</label>
+                    <input type="file" id="mediaFile" accept="video/*,audio/*" />
+                </div>
+
+                <div class="field">
+                    <label for="start"><span>$</span> start time (-ss)</label>
+                    <input type="text" id="start" value="00:00:00" />
+                </div>
+
+                <div class="field">
+                    <label for="end"><span>$</span> end time (-to)</label>
+                    <input type="text" id="end" value="00:00:00" />
+                </div>
+
+                <div class="cmd-box">
+                    <span class="prompt">></span>
+                    <pre id="cmd"></pre>
+                </div>
+
+                <div class="actions">
+                    <button type="button" id="copyBtn">COPY CMD</button>
+                    <span class="status" id="status"></span>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const mediaFile = document.getElementById("mediaFile");
+            const startInput = document.getElementById("start");
+            const endInput = document.getElementById("end");
+            const cmdEl = document.getElementById("cmd");
+            const copyBtn = document.getElementById("copyBtn");
+            const statusEl = document.getElementById("status");
+
+            let inputName = "INPUT.EXT";
+            let outputName = "OUTPUT.EXT";
+
+            function defaultOutput(name) {
+                const i = name.lastIndexOf(".");
+                if (i === -1) return `${name}_1`;
+                return `${name.slice(0, i)}_1${name.slice(i)}`;
+            }
+
+            function quoteIfNeeded(str) {
+                return str.includes(" ") ? `"${str}"` : str;
+            }
+
+            function formatHMS(totalSeconds) {
+                const sec = Math.max(0, Math.floor(totalSeconds));
+                const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+                const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+                const s = String(sec % 60).padStart(2, "0");
+                return `${h}:${m}:${s}`;
+            }
+
+            function renderCommand() {
+                const ss = startInput.value.trim() || "00:00:00";
+                const to = endInput.value.trim() || "00:00:00";
+                const inp = quoteIfNeeded(inputName);
+                const out = quoteIfNeeded(outputName);
+                cmdEl.textContent = `ffmpeg -ss ${ss} -i ${inp} -to ${to} -c copy ${out}`;
+            }
+
+            function readMediaDuration(file) {
+                const isAudio = file.type.startsWith("audio/");
+                const el = document.createElement(isAudio ? "audio" : "video");
+                el.preload = "metadata";
+                const url = URL.createObjectURL(file);
+                el.src = url;
+
+                el.onloadedmetadata = () => {
+                    if (Number.isFinite(el.duration) && el.duration > 0) {
+                        endInput.value = formatHMS(el.duration);
+                    }
+                    URL.revokeObjectURL(url);
+                    renderCommand();
+                };
+
+                el.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    renderCommand();
+                };
+            }
+
+            mediaFile.addEventListener("change", () => {
+                const file = mediaFile.files[0];
+                if (!file) return;
+                inputName = file.name;
+                outputName = defaultOutput(file.name);
+                renderCommand();
+                readMediaDuration(file);
+            });
+
+            startInput.addEventListener("input", renderCommand);
+            endInput.addEventListener("input", renderCommand);
+
+            copyBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(cmdEl.textContent);
+                    copyBtn.classList.add("copied");
+                    statusEl.textContent = "Copied to clipboard";
+                    setTimeout(() => {
+                        copyBtn.classList.remove("copied");
+                        statusEl.textContent = "";
+                    }, 1500);
+                } catch {
+                    statusEl.textContent = "Copy manually";
+                }
+            });
+
+            renderCommand();
+        </script>
+    </body>
+</html>
